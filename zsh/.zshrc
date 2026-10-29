@@ -11,7 +11,6 @@ setopt HIST_IGNORE_ALL_DUPS HIST_REDUCE_BLANKS HIST_IGNORE_SPACE INC_APPEND_HIST
 export EDITOR='nvim'
 export GOPATH="$HOME/.go"
 export CLAUDE_CODE_MAX_OUTPUT_TOKENS=16284
-export GONDOLIN_COMMAND_PREFIXES='[["jira"]]'
 
 is_macos=0
 if [[ "$OSTYPE" == darwin* ]]; then
@@ -202,4 +201,7 @@ fi
 
 source <(mani completion zsh)
 
-mdfmt() { uvx --with mdformat-gfm mdformat --wrap no --number "$@"; }
+mdfmt() { uvx --with mdformat-gfm --with mdformat-frontmatter mdformat --wrap no --number "$@"; }
+
+# gke-gcloud-auth-plugin (installed via brew, not on PATH by default)
+export PATH="/opt/homebrew/share/google-cloud-sdk/bin:$PATH"

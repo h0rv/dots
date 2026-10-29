@@ -86,7 +86,7 @@ sketchybar --add item space.fill q \
 
 # q items stack from the notch outward, so list workspaces reversed (5..1) and
 # they render 1..5 left-to-right.
-for sid in 5 4 3 2 1; do
+for sid in 7 6 5 4 3 2 1; do
 	sketchybar --add item "space.$sid" q \
 		--set "space.$sid" \
 		display=$NOTCH_DISPLAY \
@@ -134,7 +134,7 @@ sketchybar --add bracket clock_bg clock.fill clock \
 # =========================================================================
 
 # left items stack left-to-right in add order, so 1..5 here renders 1..5.
-for sid in 1 2 3 4 5; do
+for sid in 1 2 3 4 5 6 7; do
 	sketchybar --add item "xspace.$sid" left \
 		--set "xspace.$sid" \
 		display=$EXTERNAL_DISPLAYS \

@@ -45,4 +45,3 @@
     side-by-side = true
 [merge]
     conflictStyle = zdiff3
-
