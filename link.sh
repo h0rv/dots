@@ -60,11 +60,12 @@ backup_and_link "$DOTS_DIR/zsh/.zprofile" ~/.zprofile
 sh "$DOTS_DIR/pi/validate.sh"
 mkdir -p ~/.pi/agent ~/.pi/agent/extensions
 backup_and_link "$DOTS_DIR/pi/agent/settings.json" ~/.pi/agent/settings.json
+backup_and_link "$DOTS_DIR/pi/agent/mcp.json" ~/.pi/agent/mcp.json
 sync_pi_extension "$DOTS_DIR/pi/agent/extensions/gondolin" ~/.pi/agent/extensions/gondolin
 
-if [ -x "$DOTS_DIR/pi/bootstrap.sh" ] && command -v pi >/dev/null 2>&1 && command -v node >/dev/null 2>&1; then
+if [ -x "$DOTS_DIR/pi/bootstrap.sh" ] && command -v pi >/dev/null 2>&1; then
 	echo "Syncing pi packages"
 	"$DOTS_DIR/pi/bootstrap.sh"
 else
-	echo "Skipping pi bootstrap (requires pi, node, and $DOTS_DIR/pi/bootstrap.sh)"
+	echo "Skipping pi bootstrap (requires pi and $DOTS_DIR/pi/bootstrap.sh)"
 fi

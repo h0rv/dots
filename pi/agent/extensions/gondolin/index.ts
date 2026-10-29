@@ -394,6 +394,7 @@ export default function (pi: ExtensionAPI) {
       );
 
       const created = await VM.create({
+        sandbox: { qemuIdlePauseMs: 60 * 60 * 1000 },
         vfs: {
           mounts: {
             [GUEST_WORKSPACE]: new RealFSProvider(localCwd),

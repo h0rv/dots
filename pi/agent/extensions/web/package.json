@@ -1,0 +1,14 @@
+{
+  "name": "pi-web-fetch",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "defuddle": "^0.19.6",
+    "linkedom": "^0.18.12"
+  },
+  "pi": {
+    "extensions": [
+      "./index.ts"
+    ]
+  }
+}

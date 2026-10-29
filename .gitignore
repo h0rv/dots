@@ -30,3 +30,6 @@ pi/agent/sessions/
 /tmux/tmux
 /ghostty/ghostty
 /kitty/kitty
+pi/agent/extensions/web/node_modules/
+pi/agent/extensions/web/package-lock.json
+pi/agent/mcp-auth.json
