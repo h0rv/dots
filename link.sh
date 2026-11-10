@@ -35,6 +35,9 @@ backup_and_link "$DOTS_DIR/nvim" ~/.config/nvim
 # tmux
 backup_and_link "$DOTS_DIR/tmux" ~/.config/tmux
 
+# rex
+backup_and_link "$DOTS_DIR/rex" ~/.config/rex
+
 # ghostty
 backup_and_link "$DOTS_DIR/ghostty" ~/.config/ghostty
 

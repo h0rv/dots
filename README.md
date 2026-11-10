@@ -1,6 +1,22 @@
 # dotfiles
 
-Neovim + tmux config. Designed to feel like one unified tool.
+Neovim + Rex (or tmux) config. Designed to feel like one unified tool.
+
+## Rex
+
+[Rex](https://www.superlogical.com/rex) config lives in `rex/init.lua` and links to `~/.config/rex`. Reload it with `rex config reload`. No prefix key: `alt` is left to AeroSpace.
+
+| Key | Action |
+|-----|--------|
+| `Ctrl+h/j/k/l` | Move between panes (and neovim splits) |
+| `Cmd+Shift+h/l` | Prev / next tab |
+| `Cmd+1-9` | Jump to tab (Rex default) |
+| `Cmd+Shift+j/k` | Next / prev session |
+| `Cmd+d` / `Cmd+Shift+d` | Split right / down (Rex default) |
+| `Cmd+Shift+Enter` | Zoom pane (Rex default) |
+| `Cmd+k` / `Cmd+p` | Switch session / go to anything (Rex default) |
+
+Inside Rex, zsh skips the tmux auto-attach.
 
 ## tmux
 
@@ -66,9 +82,9 @@ Mouse follows keyboard focus. For meetings, keep the laptop display arranged to 
 
 SketchyBar is intentionally minimal: five workspaces and date/time.
 
-## Navigation (tmux + neovim)
+## Navigation (Rex/tmux + neovim)
 
-`Ctrl+h/j/k/l` moves seamlessly between neovim splits and tmux panes. No prefix needed. If you're in neovim with two splits and a tmux pane to the right, `Ctrl+l` goes from neovim split -> neovim split -> tmux pane automatically.
+`Ctrl+h/j/k/l` moves seamlessly between neovim splits and Rex or tmux panes (`nvim/lua/config/plugins/tmux-nav.lua` picks whichever you're in). No prefix needed. If you're in neovim with two splits and a tmux pane to the right, `Ctrl+l` goes from neovim split -> neovim split -> tmux pane automatically.
 
 Since `Ctrl+L` is taken by navigation, use `C-Space C-l` to clear the terminal instead.
 
