@@ -1,6 +1,11 @@
 if [[ "$OSTYPE" == darwin* ]]; then
 	if [[ -x /opt/homebrew/bin/brew ]]; then
-		eval "$(/opt/homebrew/bin/brew shellenv)"
+		# Static copy of `brew shellenv` (saves ~50ms of running brew on every shell).
+		export HOMEBREW_PREFIX=/opt/homebrew HOMEBREW_CELLAR=/opt/homebrew/Cellar HOMEBREW_REPOSITORY=/opt/homebrew
+		path=(/opt/homebrew/bin /opt/homebrew/sbin $path)
+		fpath=(/opt/homebrew/share/zsh/site-functions $fpath)
+		[[ -z "${MANPATH-}" ]] || export MANPATH=":${MANPATH#:}"
+		export INFOPATH="/opt/homebrew/share/info:${INFOPATH:-}"
 	elif [[ -x /usr/local/bin/brew ]]; then
 		eval "$(/usr/local/bin/brew shellenv)"
 	fi

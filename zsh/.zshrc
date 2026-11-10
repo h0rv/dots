@@ -1,4 +1,43 @@
-PROMPT='%1~%f ❯ '
+# Prompt: blue dir, magenta git branch, green ❯ (red after a failed command).
+# The branch is read from .git/HEAD in pure zsh: no git process per prompt.
+autoload -Uz add-zsh-hook
+_git_branch_prompt() {
+  _git_branch=
+  local d=$PWD head
+  while [[ -n $d ]]; do
+    if [[ -f $d/.git ]]; then          # worktree or submodule: ".git" is a pointer file
+      head=$(<$d/.git); head=${head#gitdir: }
+      [[ $head = /* ]] || head=$d/$head
+      head=$head/HEAD; break
+    elif [[ -d $d/.git ]]; then
+      head=$d/.git/HEAD; break
+    fi
+    d=${d%/*}
+  done
+  [[ -r $head ]] || return
+  head=$(<$head)
+  head=${head//\%/%%}                  # a % in a branch name must not act as a prompt escape
+  if [[ $head = ref:* ]]; then
+    _git_branch=" %F{magenta}${head#ref: refs/heads/}%f"
+  else
+    _git_branch=" %F{magenta}${head[1,7]}%f"   # detached: short sha
+  fi
+}
+add-zsh-hook precmd _git_branch_prompt
+setopt PROMPT_SUBST
+PROMPT='%F{blue}%1~%f${_git_branch} %(?.%F{green}.%F{red})❯%f '
+
+# Source a command's generated init script from a cache, regenerating it only
+# when the binary changes. Saves a fork+exec per tool on every shell start.
+_cached_source() {
+  local name=$1 bin=$commands[$2]; shift 2
+  [[ -n $bin ]] || return
+  local f="${XDG_CACHE_HOME:-$HOME/.cache}/zsh/$name.zsh"
+  if [[ ! -s $f || $bin -nt $f ]]; then
+    mkdir -p "${f:h}" && "$@" >| "$f" 2>/dev/null
+  fi
+  source "$f"
+}
 
 export KEYTIMEOUT=1
 setopt NO_NOTIFY
@@ -18,7 +57,7 @@ if [[ "$OSTYPE" == darwin* ]]; then
 fi
 
 # secrets
-source ~/.secrets
+[[ -r ~/.secrets ]] && source ~/.secrets
 
 # uv / python
 export UV_KEYRING_PROVIDER=subprocess
@@ -56,7 +95,7 @@ if (( is_macos )); then
   add_path "/opt/homebrew/opt/postgresql@17/bin"
 fi
 
-if [[ -o interactive ]] && [[ -z "$TMUX" ]] && [[ -z "$HERDR_ENV" ]] && [[ -z ${ZSH_EXECUTION_STRING-} ]] && command -v tmux >/dev/null 2>&1; then
+if [[ -o interactive ]] && [[ -z "$TMUX" ]] && [[ -z "$HERDR_ENV" ]] && [[ -z "$REX_SESSION" ]] && [[ -z "$REX_BLOCK" ]] && [[ -z ${ZSH_EXECUTION_STRING-} ]] && command -v tmux >/dev/null 2>&1; then
   tmux_start_dir="$PWD"
   if [[ -z "$tmux_start_dir" || "$tmux_start_dir" == / ]]; then
     tmux_start_dir="$HOME"
@@ -80,11 +119,16 @@ fi
 
 zstyle ':completion:*' menu select
 autoload -Uz compinit
-compinit -C
-
-if command -v zoxide >/dev/null 2>&1; then
-  eval "$(zoxide init zsh)"
+# Full check at most once a day; otherwise trust the cached dump.
+_fresh_dump=(~/.zcompdump(N.mh-24))
+if (( $#_fresh_dump )); then
+  compinit -C
+else
+  compinit && touch ~/.zcompdump
 fi
+unset _fresh_dump
+
+_cached_source zoxide zoxide zoxide init zsh
 
 if command -v trash >/dev/null 2>&1; then
   alias rm='trash'
@@ -188,20 +232,24 @@ if [[ -o interactive && -z ${ZSH_EXECUTION_STRING-} ]]; then
   bindkey '^P' history-beginning-search-backward-end
   bindkey '^N' history-beginning-search-forward-end
 
-  if [[ -r "$HOME/.local/share/zinit/plugins/zsh-users---zsh-autosuggestions/zsh-autosuggestions.zsh" ]]; then
-    source "$HOME/.local/share/zinit/plugins/zsh-users---zsh-autosuggestions/zsh-autosuggestions.zsh"
-  fi
-
-  if [[ -r "$HOME/.local/share/zinit/plugins/zsh-users---zsh-syntax-highlighting/zsh-syntax-highlighting.zsh" ]]; then
-    source "$HOME/.local/share/zinit/plugins/zsh-users---zsh-syntax-highlighting/zsh-syntax-highlighting.zsh"
-  fi
-
   bindkey '^L' clear-screen
 fi
 
-source <(mani completion zsh)
+_cached_source mani mani mani completion zsh
 
 mdfmt() { uvx --with mdformat-gfm --with mdformat-frontmatter mdformat --wrap no --number "$@"; }
 
 # gke-gcloud-auth-plugin (installed via brew, not on PATH by default)
 export PATH="/opt/homebrew/share/google-cloud-sdk/bin:$PATH"
+
+# Colors while typing (brew install zsh-autosuggestions zsh-syntax-highlighting).
+# Syntax highlighting must be sourced last.
+if [[ -o interactive && -z ${ZSH_EXECUTION_STRING-} ]]; then
+  # Homebrew on macOS, /usr/share/zsh/plugins on Arch (pacman), /usr/share on Debian.
+  for _p in zsh-autosuggestions zsh-syntax-highlighting; do
+    for _d in /opt/homebrew/share /usr/share/zsh/plugins /usr/share; do
+      [[ -r $_d/$_p/$_p.zsh ]] && { source $_d/$_p/$_p.zsh; break; }
+    done
+  done
+  unset _p _d
+fi
