@@ -18,6 +18,14 @@ Neovim + Rex (or tmux) config. Designed to feel like one unified tool.
 
 Inside Rex, zsh skips the tmux auto-attach.
 
+### Agent recovery
+
+[Rexume](https://github.com/Entwining/rexume) reopens supported agent conversations in the panes Rex restores after a server restart. The Mac Brewfile installs Rexume, and `./mac/bootstrap.sh` runs `rexume install` after linking the config when the Rex CLI is on `PATH`. If Rex or another supported agent is installed later, rerun `rexume install`.
+
+The installer generates agent hooks, extensions and a background service on each machine. These files stay outside Git, along with session data in `~/.local/state/rexume/`. The generated LaunchAgent includes the local `PATH`, so do not copy it into this repo.
+
+In Codex, open `/hooks` and approve `rexume report codex`. In Pi, run `/reload` to load the extension in an existing session. Reopen existing Claude sessions to register them. Check the setup with `rexume status`; checking does not restart Rex.
+
 ## tmux
 
 Prefix is `C-Space` (Ctrl+Space).

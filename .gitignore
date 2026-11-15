@@ -33,3 +33,6 @@ pi/agent/sessions/
 pi/agent/extensions/web/node_modules/
 pi/agent/extensions/web/package-lock.json
 pi/agent/mcp-auth.json
+
+# Rexume generates and maintains this extension locally.
+pi/agent/extensions/rexume.ts

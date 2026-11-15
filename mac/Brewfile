@@ -3,6 +3,7 @@ tap "FelixKratz/formulae"
 tap "nikitabobko/tap"
 tap "typewhisper/tap"
 tap "datadog-labs/pack"
+tap "entwining/tap"
 
 # Core shell/dev workflow.
 brew "git"
@@ -69,6 +70,7 @@ brew "taplo"
 
 # Terminal AI agents.
 brew "anomalyco/tap/opencode"
+brew "entwining/tap/rexume"
 
 # Desktop apps.
 cask "ghostty"

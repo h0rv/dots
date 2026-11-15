@@ -2,8 +2,8 @@
 
 set -eu
 
-MAC_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
-DOTS_DIR=$(CDPATH= cd -- "$MAC_DIR/.." && pwd)
+MAC_DIR=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)
+DOTS_DIR=$(CDPATH='' cd -- "$MAC_DIR/.." && pwd)
 
 if ! command -v brew >/dev/null 2>&1; then
 	echo "Homebrew is not installed."
@@ -14,6 +14,13 @@ fi
 brew bundle --file "$MAC_DIR/Brewfile"
 
 "$DOTS_DIR/link.sh"
+
+# Generate agent hooks and the service config locally, not in the dotfiles.
+if command -v rexume >/dev/null 2>&1 && command -v rex >/dev/null 2>&1; then
+	rexume install
+else
+	echo "Skipping Rexume setup (requires rexume and rex on PATH). Run rexume install once both are available."
+fi
 
 if [ -x "$MAC_DIR/macos-defaults.sh" ]; then
 	"$MAC_DIR/macos-defaults.sh" || true
