@@ -2,6 +2,34 @@ local lint = require("lint")
 local parser = require("lint.parser")
 local project = require("config.project")
 
+local clj_kondo = require("lint.linters.clj-kondo")
+lint.linters.project_clj_kondo = vim.tbl_extend("force", clj_kondo, {
+    cmd = "mise",
+    args = vim.list_extend({ "exec", "--", "clj-kondo", "--lang", "clj" }, vim.deepcopy(clj_kondo.args)),
+})
+local function lint_clojure(buf)
+    local root = vim.fs.root(buf, "mise.toml")
+    if not root or vim.bo[buf].buftype ~= "" then return end
+    vim.api.nvim_buf_call(buf, function()
+        lint.try_lint("project_clj_kondo", { cwd = root })
+    end)
+end
+
+local clojure_lint = vim.api.nvim_create_augroup("ClojureLint", { clear = true })
+vim.api.nvim_create_autocmd({ "BufEnter", "BufWritePost" }, {
+    group = clojure_lint,
+    pattern = { "*.jank", "*.clj", "*.cljc", "*.cljs" },
+    callback = function(args) lint_clojure(args.buf) end,
+})
+vim.api.nvim_create_autocmd("FileType", {
+    group = clojure_lint,
+    pattern = "clojure",
+    callback = function(args)
+        vim.keymap.set("n", "<leader>ct", function() lint_clojure(args.buf) end,
+            { buffer = args.buf, desc = "Lint Clojure now" })
+    end,
+})
+
 local function local_tool(name, bufnr)
     return project.local_executable(name, bufnr)
 end

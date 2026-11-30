@@ -301,8 +301,14 @@ vim.lsp.config("zls", {
     },
 })
 
+vim.lsp.config("clojure_lsp", {
+    cmd = { "mise", "exec", "--", "clojure-lsp" },
+    filetypes = { "clojure" }, -- Includes .jank via the existing filetype mapping.
+    root_markers = { "project.clj", "deps.edn", "bb.edn", ".git" },
+})
+
 vim.lsp.enable({ "basedpyright", "ty", "pyright", "ruff", "typescript", "lua_ls", "jsonls", "yamlls", "taplo",
-    "rust_analyzer", "elixirls", "zls" })
+    "rust_analyzer", "elixirls", "zls", "clojure_lsp" })
 
 vim.diagnostic.config({
     underline = true,
@@ -316,6 +322,10 @@ vim.api.nvim_create_autocmd("LspAttach", {
         local bufnr = args.buf
         local client = vim.lsp.get_client_by_id(args.data.client_id)
         if not client then return end
+
+        if client.name == "clojure_lsp" then
+            vim.bo[bufnr].omnifunc = "v:lua.vim.lsp.omnifunc"
+        end
 
         -- Ruff: disable hover (basedpyright handles it)
         if client.name == "ruff" then

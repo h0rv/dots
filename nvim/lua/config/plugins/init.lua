@@ -22,15 +22,18 @@ vim.api.nvim_create_autocmd("PackChanged", {
     end,
 })
 
+require("config.plugins.clojure")
+require("config.plugins.parinfer").init()
+
 vim.pack.add({
     "https://github.com/benlubas/molten-nvim",
     "https://github.com/GCBallesteros/jupytext.nvim",
     "https://github.com/folke/tokyonight.nvim",
     "https://github.com/f4z3r/gruvbox-material.nvim",
+    "https://github.com/AlexvZyl/nordic.nvim",
     "https://github.com/gthelding/monokai-pro.nvim",
     "https://github.com/f-person/auto-dark-mode.nvim",
     "https://github.com/folke/snacks.nvim",
-    "https://github.com/AlexvZyl/nordic.nvim",
     "https://github.com/folke/persistence.nvim",
     "https://github.com/folke/which-key.nvim",
     "https://github.com/alexghergh/nvim-tmux-navigation",
@@ -38,12 +41,15 @@ vim.pack.add({
     "https://github.com/nvim-lua/plenary.nvim",
     "https://github.com/MunifTanjim/nui.nvim",
     "https://github.com/nvim-treesitter/nvim-treesitter",
+    "https://github.com/Olical/conjure",
+    "https://github.com/eraserhd/parinfer-rust",
     "https://github.com/mfussenegger/nvim-lint",
     "https://github.com/sindrets/diffview.nvim",
     "https://github.com/clabby/difftastic.nvim",
     "https://github.com/folke/flash.nvim",
     "https://github.com/cursortab/cursortab.nvim",
     "https://github.com/nvim-mini/mini.surround",
+    "https://github.com/windwp/nvim-autopairs",
     -- "https://github.com/pablopunk/pi.nvim",
     -- { src = "https://github.com/h0rv/pi.nvim", version = "persistent-rpc" },
 }, { confirm = false })

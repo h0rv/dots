@@ -49,6 +49,8 @@ setopt HIST_IGNORE_ALL_DUPS HIST_REDUCE_BLANKS HIST_IGNORE_SPACE INC_APPEND_HIST
 
 export EDITOR='nvim'
 export GOPATH="$HOME/.go"
+# One shared Rust build folder for all projects and worktrees, so each worktree doesn't grow its own huge target/
+export CARGO_TARGET_DIR="$HOME/.cargo-target"
 export CLAUDE_CODE_MAX_OUTPUT_TOKENS=16284
 
 is_macos=0
@@ -136,9 +138,9 @@ fi
 alias g='git'
 alias lg='lazygit'
 alias vi='nvim'
+alias theme='~/.dots/themes/switch'
 alias tf='terraform'
 alias k='kubectl'
-alias theme='~/.dots/themes/switch'
 alias ..='cd ..'
 alias ...='cd ../..'
 alias ....='cd ../../..'
