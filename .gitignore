@@ -36,3 +36,7 @@ pi/agent/mcp-auth.json
 
 # Rexume generates and maintains this extension locally.
 pi/agent/extensions/rexume.ts
+
+# Active theme pick, written by themes/switch (per machine).
+/themes/current
+/ghostty/theme.conf

@@ -30,6 +30,7 @@ vim.pack.add({
     "https://github.com/gthelding/monokai-pro.nvim",
     "https://github.com/f-person/auto-dark-mode.nvim",
     "https://github.com/folke/snacks.nvim",
+    "https://github.com/AlexvZyl/nordic.nvim",
     "https://github.com/folke/persistence.nvim",
     "https://github.com/folke/which-key.nvim",
     "https://github.com/alexghergh/nvim-tmux-navigation",

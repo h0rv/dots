@@ -1,4 +1,5 @@
 #!/usr/bin/env sh
+. "$(dirname "$0")/theme.sh"
 
 label="${INFO:-}"
 
@@ -10,4 +11,4 @@ if [ -z "$label" ]; then
 	label="Desktop"
 fi
 
-sketchybar --set "$NAME" label="$label" label.color=0xffd4be98
+sketchybar --set "$NAME" label="$label" label.color=$BAR_FG

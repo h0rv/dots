@@ -1,0 +1,13 @@
+#!/usr/bin/env sh
+# JankyBorders: a colored outline on the focused AeroSpace window.
+# Colors come from the active dots theme; `theme <name>` updates them live.
+BORDER_ACTIVE=0xffd8a657 BORDER_INACTIVE=0x00000000
+THEME_FILE="$HOME/.dots/themes/current/theme.sh"
+[ -f "$THEME_FILE" ] && . "$THEME_FILE"
+
+exec borders \
+	style=round \
+	width=5.0 \
+	hidpi=on \
+	active_color="$BORDER_ACTIVE" \
+	inactive_color="$BORDER_INACTIVE"

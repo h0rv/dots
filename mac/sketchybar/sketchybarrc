@@ -3,8 +3,13 @@
 CONFIG_DIR="${CONFIG_DIR:-$HOME/.config/sketchybar}"
 PLUGIN_DIR="$CONFIG_DIR/plugins"
 
-black=0xff000000
-fg=0xffd4be98
+# Colors come from the active dots theme (`theme <name>`), with Gruvbox fallbacks.
+BAR_PILL=0xff000000 BAR_FG=0xffd4be98
+THEME_FILE="$HOME/.dots/themes/current/theme.sh"
+[ -f "$THEME_FILE" ] && . "$THEME_FILE"
+
+black=0xff000000   # notch pills must stay black to blend into the notch
+fg=$BAR_FG
 
 FONT="Maple Mono:Bold:12.0"
 
@@ -152,7 +157,7 @@ sketchybar --add bracket xspaces_bg '/^xspace\./' \
 	--set xspaces_bg \
 	display=$EXTERNAL_DISPLAYS \
 	background.drawing=on \
-	background.color=$black \
+	background.color=$BAR_PILL \
 	background.height=$NBG_H \
 	background.y_offset=$NBG_Y \
 	background.corner_radius=$R
@@ -164,7 +169,7 @@ sketchybar --add item xclock right \
 	label.padding_right=10 \
 	label.y_offset=$NBG_Y \
 	background.drawing=on \
-	background.color=$black \
+	background.color=$BAR_PILL \
 	background.height=$NBG_H \
 	background.y_offset=$NBG_Y \
 	background.corner_radius=$R \

@@ -90,6 +90,23 @@ Mouse follows keyboard focus. For meetings, keep the laptop display arranged to 
 
 SketchyBar is intentionally minimal: five workspaces and date/time.
 
+## Themes
+
+One command switches Ghostty, Rex, Neovim, SketchyBar, the window border and the wallpaper together:
+
+```sh
+theme                    # list themes, * marks the active one
+theme nordic             # winter: Nordic (dark only)
+theme gruvbox-material   # fall: Gruvbox Material (follows light/dark)
+```
+
+Each theme is a folder in `themes/` with `theme.sh` (theme names, bar and border colors, wallpaper path) and `nvim.lua`. The pick is the gitignored `themes/current` symlink plus `ghostty/theme.conf`, so switching never touches tracked files. To add a theme, copy a folder, change the values, and drop its Ghostty theme file in `ghostty/themes/`.
+
+- Rex is switched through its remote actions. Turn on Settings > General > Remote Control in Rex.
+- Running Neovims repaint right away. Open Ghostty windows need `cmd+shift+,`.
+- Wallpapers live outside the repo, in `~/Pictures/Wallpapers/<theme>/`.
+- The focused-window border is [JankyBorders](https://github.com/FelixKratz/JankyBorders) (`brew services start borders`, config in `mac/borders/bordersrc`).
+
 ## Navigation (Rex/tmux + neovim)
 
 `Ctrl+h/j/k/l` moves seamlessly between neovim splits and Rex or tmux panes (`nvim/lua/config/plugins/tmux-nav.lua` picks whichever you're in). No prefix needed. If you're in neovim with two splits and a tmux pane to the right, `Ctrl+l` goes from neovim split -> neovim split -> tmux pane automatically.
@@ -214,7 +231,7 @@ Sessions auto-save on exit and auto-restore when you open `nvim` with no argumen
 
 ## Plugins
 
-snacks.nvim, persistence.nvim, nvim-tmux-navigation, diffview.nvim, difftastic.nvim, which-key.nvim, tokyonight.nvim, nvim-treesitter, nvim-lint, nvim-web-devicons, plenary.nvim, flash.nvim
+snacks.nvim, persistence.nvim, nvim-tmux-navigation, diffview.nvim, difftastic.nvim, which-key.nvim, tokyonight.nvim, gruvbox-material.nvim, nordic.nvim, nvim-treesitter, nvim-lint, nvim-web-devicons, plenary.nvim, flash.nvim
 
 ## Pi
 

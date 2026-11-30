@@ -7,8 +7,10 @@ font-family = "Maple Mono"
 font-style = Regular
 font-size = 12
 
-# Theme
+# Theme: theme.conf is written by `theme <name>` (~/.dots/themes/switch).
+# The line below is the fallback when no theme has been picked yet.
 theme = dark:Gruvbox Material Dark,light:Gruvbox Material Light
+config-file = ?theme.conf
 
 # Window
 window-theme = system

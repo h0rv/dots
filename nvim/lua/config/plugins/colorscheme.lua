@@ -1,43 +1,30 @@
--- require("tokyonight").setup({
---     style = "night",
--- })
--- vim.cmd.colorscheme("tokyonight")
+-- The colorscheme comes from the active dots theme (~/.dots/themes/current),
+-- set with `theme <name>`. Each theme has its own nvim.lua.
+-- Running nvims are repainted by the switcher calling DotsThemeReload().
 
-require("gruvbox-material").setup({
-      contrast = "medium", -- set contrast, can be any of "hard", "medium", "soft"
-})
-vim.cmd.colorscheme("gruvbox-material")
+local themes_dir = vim.fn.fnamemodify(vim.fn.resolve(vim.fn.stdpath("config")), ":h") .. "/themes"
 
--- Follow the macOS system appearance. auto-dark-mode polls the OS and flips
--- vim.o.background; gruvbox-material reads &background and repaints, so light
--- mode gives "Gruvbox Material Light" with no restart needed.
+function _G.DotsThemeReload()
+    local file = themes_dir .. "/current/nvim.lua"
+    if vim.uv.fs_stat(file) == nil then
+        file = themes_dir .. "/gruvbox-material/nvim.lua"
+    end
+    vim.cmd("hi clear")
+    dofile(file)
+end
+
+DotsThemeReload()
+
+-- Follow the macOS system appearance. Themes with a light variant repaint;
+-- dark-only themes (nordic) set background back to dark themselves.
 require("auto-dark-mode").setup({
     update_interval = 3000,
     set_dark_mode = function()
         vim.o.background = "dark"
-        vim.cmd.colorscheme("gruvbox-material")
+        DotsThemeReload()
     end,
     set_light_mode = function()
         vim.o.background = "light"
-        vim.cmd.colorscheme("gruvbox-material")
+        DotsThemeReload()
     end,
 })
-
--- require("monokai-pro").setup({
--- filter = "ristretto",
--- override = function()
---   return {
---     NonText = { fg = "#948a8b" },
---     MiniIconsGrey = { fg = "#948a8b" },
---     MiniIconsRed = { fg = "#fd6883" },
---     MiniIconsBlue = { fg = "#85dacc" },
---     MiniIconsGreen = { fg = "#adda78" },
---     MiniIconsYellow = { fg = "#f9cc6c" },
---     MiniIconsOrange = { fg = "#f38d70" },
---     MiniIconsPurple = { fg = "#a8a9eb" },
---     MiniIconsAzure = { fg = "#a8a9eb" },
---     MiniIconsCyan = { fg = "#85dacc" }, -- same value as MiniIconsBlue for consistency
---   }
--- end,
--- })
--- vim.cmd.colorscheme("monokai-pro")

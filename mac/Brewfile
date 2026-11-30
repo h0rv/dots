@@ -59,6 +59,7 @@ cask "pgadmin4"
 
 # macOS desktop.
 brew "FelixKratz/formulae/sketchybar"
+brew "FelixKratz/formulae/borders"
 brew "dark-mode" # CLI to toggle macOS light/dark appearance (bound to alt-d in aerospace)
 
 # Neovim language servers and helpers.

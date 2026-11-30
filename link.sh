@@ -55,6 +55,12 @@ backup_and_link "$DOTS_DIR/mac/aerospace/aerospace.toml" ~/.config/aerospace/aer
 # sketchybar
 backup_and_link "$DOTS_DIR/mac/sketchybar" ~/.config/sketchybar
 
+# borders (JankyBorders)
+backup_and_link "$DOTS_DIR/mac/borders" ~/.config/borders
+
+# theme: keep the current pick, or default to gruvbox-material on a fresh machine
+[ -e "$DOTS_DIR/themes/current" ] || "$DOTS_DIR/themes/switch" --link-only gruvbox-material
+
 # zsh
 backup_and_link "$DOTS_DIR/zsh/.zshrc" ~/.zshrc
 backup_and_link "$DOTS_DIR/zsh/.zprofile" ~/.zprofile

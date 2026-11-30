@@ -1,0 +1,103 @@
+#!/usr/bin/env sh
+# Switch the whole desktop theme: Ghostty, Rex, Neovim, SketchyBar, borders, wallpaper.
+#
+#   theme                 list themes, * marks the active one
+#   theme nordic          switch to nordic
+#   theme --link-only X   only update the config links (used by link.sh)
+#
+# A theme is a folder in ~/.dots/themes with theme.sh (colors, wallpaper) and
+# nvim.lua. The pick lives in the gitignored themes/current symlink, so
+# switching never edits tracked files.
+
+set -eu
+
+THEMES_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+DOTS_DIR=$(dirname -- "$THEMES_DIR")
+
+list() {
+	current=$(readlink "$THEMES_DIR/current" 2>/dev/null || true)
+	for d in "$THEMES_DIR"/*/; do
+		name=$(basename "$d")
+		[ "$name" = current ] && continue
+		[ -f "$d/theme.sh" ] || continue
+		if [ "$name" = "$current" ]; then echo "* $name"; else echo "  $name"; fi
+	done
+}
+
+link_only=false
+if [ "${1:-}" = "--link-only" ]; then
+	link_only=true
+	shift
+fi
+
+if [ $# -eq 0 ]; then
+	list
+	exit 0
+fi
+
+name="$1"
+if [ ! -f "$THEMES_DIR/$name/theme.sh" ]; then
+	echo "No theme named '$name'. Pick one of:" >&2
+	list >&2
+	exit 1
+fi
+
+. "$THEMES_DIR/$name/theme.sh"
+
+# --- Links (the only state) --------------------------------------------------
+ln -sfn "$name" "$THEMES_DIR/current"
+printf '# Written by ~/.dots/themes/switch. Do not edit.\ntheme = %s\n' "$GHOSTTY_THEME" \
+	>"$DOTS_DIR/ghostty/theme.conf"
+
+$link_only && exit 0
+
+step() { printf '  %-11s %s\n' "$1" "$2"; }
+echo "Theme: $name"
+
+# --- Ghostty: picks up config changes on reload ------------------------------
+step ghostty "set (open Ghostty windows: cmd+shift+, to reload)"
+
+# --- Rex: needs Settings > General > Remote Control ---------------------------
+rex_set() { # $1 = dark|light, $2 = Ghostty theme name. Select it, or import it once.
+	out=$(rex -C "$rex_client" do "client.setting.themes.$1.palette" value="$2" 2>&1) && return 0
+	case "$out" in *"not accepting"*) return 2 ;; esac
+	rex -C "$rex_client" do client.theme.import path="$DOTS_DIR/ghostty/themes/$2" >/dev/null 2>&1 \
+		&& rex -C "$rex_client" do "client.setting.themes.$1.palette" value="$2" >/dev/null 2>&1
+}
+if command -v rex >/dev/null 2>&1; then
+	rex_client=$(rex client ls --json 2>/dev/null \
+		| jq -r '[.clients[] | select(.info.kind == "app" and .info.platform == "macos")][0].info.label // empty')
+	if [ -z "$rex_client" ]; then
+		step rex "app not running, skipped"
+	else
+		rc=0
+		rex_set dark "$REX_DARK" && rex_set light "$REX_LIGHT" || rc=$?
+		case $rc in
+		0) step rex "$REX_DARK / $REX_LIGHT" ;;
+		2) step rex "turn on Rex Settings > General > Remote Control, then rerun" ;;
+		*) step rex "could not set; import ghostty/themes/$REX_DARK in Rex Settings > Themes" ;;
+		esac
+	fi
+fi
+
+# --- Neovim: repaint every running instance -----------------------------------
+count=0
+for sock in "${TMPDIR:-/tmp}"/nvim."$USER"/*/nvim.*.0; do
+	[ -S "$sock" ] || continue
+	nvim --server "$sock" --remote-expr 'execute("lua DotsThemeReload()")' >/dev/null 2>&1 && count=$((count + 1))
+done
+step nvim "repainted $count running"
+
+# --- SketchyBar and borders ---------------------------------------------------
+if pgrep -xq sketchybar; then sketchybar --reload && step sketchybar "reloaded"; fi
+if pgrep -xq borders; then
+	borders active_color="$BORDER_ACTIVE" inactive_color="$BORDER_INACTIVE" && step borders "recolored"
+fi
+
+# --- Wallpaper ----------------------------------------------------------------
+if [ -n "${WALLPAPER:-}" ] && [ -f "$WALLPAPER" ]; then
+	osascript -e "tell application \"System Events\" to tell every desktop to set picture to POSIX file \"$WALLPAPER\"" \
+		>/dev/null && step wallpaper "$(basename "$WALLPAPER")"
+else
+	step wallpaper "missing: ${WALLPAPER:-unset}"
+fi
