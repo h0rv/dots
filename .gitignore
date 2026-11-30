@@ -33,6 +33,8 @@ pi/agent/sessions/
 pi/agent/extensions/web/node_modules/
 pi/agent/extensions/web/package-lock.json
 pi/agent/mcp-auth.json
+# Machine/org-specific MCP servers, merged into ~/.pi/agent/mcp.json by link.sh.
+pi/agent/mcp.local.json
 
 # Rexume generates and maintains this extension locally.
 pi/agent/extensions/rexume.ts

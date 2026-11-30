@@ -17,6 +17,29 @@ backup_and_link() {
 	ln -s "$src" "$dest"
 }
 
+# ~/.pi/agent/mcp.json = tracked mcp.json + gitignored mcp.local.json (servers
+# with machine- or org-specific settings, such as OAuth client IDs). It is a
+# generated file, so edit the two sources and rerun ./link.sh.
+build_pi_mcp() {
+	base="$1"
+	local_file="$2"
+	dest="$3"
+	tmp="${dest}.next.$$"
+
+	if [ -f "$local_file" ]; then
+		jq -s '.[0] * .[1]' "$base" "$local_file" >"$tmp"
+	else
+		cp "$base" "$tmp"
+	fi
+	if [ -L "$dest" ]; then
+		rm -f "$dest"
+	elif [ -f "$dest" ] && ! cmp -s "$dest" "$tmp"; then
+		mv "$dest" "$dest.bak"
+	fi
+	mv "$tmp" "$dest"
+	echo "Built Pi MCP config: $dest"
+}
+
 sync_pi_extension() {
 	src="$1"
 	dest="$2"
@@ -69,7 +92,7 @@ backup_and_link "$DOTS_DIR/zsh/.zprofile" ~/.zprofile
 sh "$DOTS_DIR/pi/validate.sh"
 mkdir -p ~/.pi/agent ~/.pi/agent/extensions
 backup_and_link "$DOTS_DIR/pi/agent/settings.json" ~/.pi/agent/settings.json
-backup_and_link "$DOTS_DIR/pi/agent/mcp.json" ~/.pi/agent/mcp.json
+build_pi_mcp "$DOTS_DIR/pi/agent/mcp.json" "$DOTS_DIR/pi/agent/mcp.local.json" ~/.pi/agent/mcp.json
 sync_pi_extension "$DOTS_DIR/pi/agent/extensions/gondolin" ~/.pi/agent/extensions/gondolin
 
 if [ -x "$DOTS_DIR/pi/bootstrap.sh" ] && command -v pi >/dev/null 2>&1; then

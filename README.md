@@ -238,11 +238,13 @@ snacks.nvim, persistence.nvim, nvim-tmux-navigation, diffview.nvim, difftastic.n
 Tracked Pi files live under `pi/agent/` and only include non-sensitive configuration and extensions:
 
 - `pi/agent/settings.json`
+- `pi/agent/mcp.json` (shared MCP servers only)
 - `pi/agent/extensions/gondolin/`
 
 Excluded from the repo:
 
 - `~/.pi/agent/auth.json`
+- `pi/agent/mcp.local.json`: MCP servers with org- or machine-specific settings, such as OAuth client IDs. `./link.sh` merges it with `pi/agent/mcp.json` into `~/.pi/agent/mcp.json`, so edit these two and rerun `./link.sh` instead of editing the generated file.
 - `~/.pi/agent/mcp-oauth/`
 - `~/.pi/agent/sessions/`
 
