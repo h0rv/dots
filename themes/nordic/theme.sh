@@ -1,10 +1,11 @@
 # Nordic: a darker, higher-contrast take on Nord. https://github.com/AlexvZyl/nordic.nvim
-# Dark only. Nordic has no light variant, so light mode stays dark too.
+# Dark only. Nordic has no light variant. Rex's light slot only takes light
+# themes, so it's left as is (REX_LIGHT empty).
 
 # Ghostty `theme =` value and the Ghostty theme files Rex imports (ghostty/themes/<name>).
 GHOSTTY_THEME="Nordic"
 REX_DARK="Nordic"
-REX_LIGHT="Nordic"
+REX_LIGHT=""
 
 # SketchyBar (0xAARRGGBB). The notch pills stay black on the built-in display.
 BAR_PILL=0xff191d24   # pill background on external displays

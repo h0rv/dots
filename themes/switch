@@ -58,24 +58,27 @@ echo "Theme: $name"
 step ghostty "set (open Ghostty windows: cmd+shift+, to reload)"
 
 # --- Rex: needs Settings > General > Remote Control ---------------------------
-rex_set() { # $1 = dark|light, $2 = Ghostty theme name. Select it, or import it once.
-	out=$(rex -C "$rex_client" do "client.setting.themes.$1.palette" value="$2" 2>&1) && return 0
+rex_set() { # $1 = dark|light, $2 = Ghostty theme name
+	# Import first: it adds the theme if Rex doesn't have it and is a no-op if it
+	# does, so setting the palette never fails on a missing theme.
+	out=$(rex -C "$rex_client" do client.theme.import path="$DOTS_DIR/ghostty/themes/$2" 2>&1) &&
+		out=$(rex -C "$rex_client" do "client.setting.themes.$1.palette" value="$2" 2>&1) && return 0
 	case "$out" in *"not accepting"*) return 2 ;; esac
-	rex -C "$rex_client" do client.theme.import path="$DOTS_DIR/ghostty/themes/$2" >/dev/null 2>&1 \
-		&& rex -C "$rex_client" do "client.setting.themes.$1.palette" value="$2" >/dev/null 2>&1
+	return 1
 }
 if command -v rex >/dev/null 2>&1; then
-	rex_client=$(rex client ls --json 2>/dev/null \
-		| jq -r '[.clients[] | select(.info.kind == "app" and .info.platform == "macos")][0].info.label // empty')
+	rex_client=$(rex client ls --json 2>/dev/null |
+		jq -r '[.clients[] | select(.info.kind == "app" and .info.platform == "macos")][0].info.label // empty')
 	if [ -z "$rex_client" ]; then
 		step rex "app not running, skipped"
 	else
 		rc=0
-		rex_set dark "$REX_DARK" && rex_set light "$REX_LIGHT" || rc=$?
+		rex_set dark "$REX_DARK" || rc=$?
+		if [ "$rc" -eq 0 ] && [ -n "${REX_LIGHT:-}" ]; then rex_set light "$REX_LIGHT" || rc=$?; fi
 		case $rc in
-		0) step rex "$REX_DARK / $REX_LIGHT" ;;
+		0) step rex "$REX_DARK${REX_LIGHT:+ / $REX_LIGHT}" ;;
 		2) step rex "turn on Rex Settings > General > Remote Control, then rerun" ;;
-		*) step rex "could not set; import ghostty/themes/$REX_DARK in Rex Settings > Themes" ;;
+		*) step rex "failed: $out" ;;
 		esac
 	fi
 fi
